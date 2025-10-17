@@ -4,6 +4,7 @@ import { ProductsController } from './products.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './models/product.entity';
 import { ProductsService } from './models/product.service';
+import { AdminModule } from './admin/admin.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -16,7 +17,8 @@ import { ProductsService } from './models/product.service';
       entities: ["dist/**/*.entity{.ts,.js}"],
       synchronize: true,
     }),
-    TypeOrmModule.forFeature([Product])
+    TypeOrmModule.forFeature([Product]),
+    AdminModule
   ],
   controllers: [AppController, ProductsController],
   providers: [ProductsService],
