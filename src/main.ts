@@ -33,7 +33,7 @@ async function bootstrap() {
     next();
   });
 
-  app.use('/admin*', function (req, res, next) {
+  app.use('/admin*wildcard', function (req, res, next) { // wild card in express v5 is breaking changed
     if (req.session.user && req.session.user.role == 'admin') {
       next();
     } else {

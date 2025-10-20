@@ -8,6 +8,7 @@ import { AdminModule } from './admin/admin.module';
 import { UsersService } from './models/users.service';
 import { AuthController } from './auth/auth.controller';
 import { User } from './models/user.entity';
+import { CartModule } from './cart/cart.module';
 
 @Global()
 @Module({
@@ -23,7 +24,9 @@ import { User } from './models/user.entity';
       synchronize: true,
     }),
     TypeOrmModule.forFeature([Product, User]),
-    AdminModule
+    AdminModule,
+
+    CartModule
   ],
   controllers: [AppController, ProductsController, AuthController],
   providers: [ProductsService, UsersService],

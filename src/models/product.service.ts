@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Product } from './product.entity';
-
 
 @Injectable()
 export class ProductsService {
@@ -14,9 +13,11 @@ export class ProductsService {
     return this.productsRepository.find();
   }
   findOne(id: number): Promise<Product | null> {
-    return this.productsRepository.findOne({where: {
-        id: id
-    }});
+    return this.productsRepository.findOne({
+      where: {
+        id: id,
+      },
+    });
   }
 
   createOrUpdate(product: Product): Promise<Product> {
@@ -25,5 +26,9 @@ export class ProductsService {
 
   async remove(id: number): Promise<void> {
     await this.productsRepository.delete(id);
+  }
+
+  findByIds(ids: number[]): Promise<Product[]> {
+    return this.productsRepository.findBy({ id: In(ids) });
   }
 }
