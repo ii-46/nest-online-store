@@ -18,4 +18,8 @@ export class ProductsService {
         id: id
     }});
   }
+
+  createOrUpdate(product: Product): Promise<Product> {
+    return this.productsRepository.save(product);
+  }
 }
