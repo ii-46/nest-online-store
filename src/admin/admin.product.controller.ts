@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post, Redirect, Render } from '@nestjs/common';
+import { Body, Controller, Get, Post, Redirect, Render, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Product } from 'src/models/product.entity';
 import { ProductsService } from 'src/models/product.service';
 
@@ -18,13 +19,14 @@ export class AdminProductController {
   }
 
   @Post('/store')
-  @Redirect('/admin/products')
-  async store(@Body() body) {
+  @UseInterceptors(FileInterceptor('image', {dest: "./public/uploads"}))
+  @Redirect('/admin/products') // This doesn't looks readable
+  async store(@Body() body, @UploadedFile() file: Express.Multer.File) {
     const newProduct = new Product();
     newProduct.setName(body.name);
     newProduct.setDescription(body.description);
     newProduct.setPrice(body.price);
-    newProduct.setImage('game.png');
+    newProduct.setImage(file.filename);
     await this.productsService.createOrUpdate(newProduct);
   }
 }
