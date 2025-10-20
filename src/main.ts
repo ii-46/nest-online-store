@@ -32,6 +32,14 @@ async function bootstrap() {
     }
     next();
   });
+
+  app.use('/admin*', function (req, res, next) {
+    if (req.session.user && req.session.user.role == 'admin') {
+      next();
+    } else {
+      res.redirect('/');
+    }
+  });
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
