@@ -5,6 +5,11 @@
         Create Products
     </div>
     <div class="card-body">
+        {{#if flashErrors}}
+        {{#each flashErrors}}
+        <p class="alert alert-danger">{{this}}</p>
+        {{/each}}
+        {{/if}}
         <form method="POST" action="/admin/products/store" enctype="multipart/form-data">
             <div class="row">
                 <div class="col">
@@ -65,17 +70,17 @@
                     <td>{{getId}}</td>
                     <td>{{getName}}</td>
                     <td>
-                              <form action="/admin/products/{{getId}}" method="get">
-                        <button class="btn btn-primary">
-                            <i class="bi-pencil"></i>
-                        </button>
-                              </form>
+                        <form action="/admin/products/{{getId}}" method="get">
+                            <button class="btn btn-primary">
+                                <i class="bi-pencil"></i>
+                            </button>
+                        </form>
                     </td>
                     <td>
                         <form action="/admin/products/{{getId}}" method="post">
- <button class="btn btn-danger">
-                            <i class="bi-trash"></i>
-                        </button>
+                            <button class="btn btn-danger">
+                                <i class="bi-trash"></i>
+                            </button>
                         </form>
                     </td>
                 </tr>

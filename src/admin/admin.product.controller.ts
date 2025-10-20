@@ -7,12 +7,16 @@ import {
   Post,
   Redirect,
   Render,
+  Req,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Product } from 'src/models/product.entity';
 import { ProductsService } from 'src/models/product.service';
+import { ProductValidator } from 'src/validators/product.validator';
+import fs from 'fs';
 
 @Controller('/admin/products')
 export class AdminProductController {
@@ -32,7 +36,25 @@ export class AdminProductController {
   @Post('/store')
   @UseInterceptors(FileInterceptor('image', { dest: './public/uploads' }))
   @Redirect('/admin/products') // This doesn't looks readable
-  async store(@Body() body, @UploadedFile() file: Express.Multer.File) {
+  async store(
+    @Body() body,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() request,
+  ) {
+    const toValidate: string[] = [
+      'name',
+      'description',
+      'price',
+      'imageCreate',
+    ];
+    const errors: string[] = ProductValidator.validate(body, file, toValidate);
+    if (errors.length > 0) {
+      if (file) {
+        fs.unlinkSync(file.path);
+      }
+      request.session.flashErrors = errors;
+      return;
+    }
     const newProduct = new Product();
     newProduct.setName(body.name);
     newProduct.setDescription(body.description);
@@ -58,16 +80,33 @@ export class AdminProductController {
     };
   }
   @Post('/:id/update')
-  @UseInterceptors(FileInterceptor('image', { dest: './public/uploads' }))
-  @Redirect('/admin/products')
+  @UseInterceptors(FileInterceptor('image', { dest: './public/uploads' })) // Auto save file
+  // @Redirect('/admin/products')
   async update(
     @Body() body,
     @UploadedFile() file: Express.Multer.File,
     @Param('id') id: number,
+    @Req() request,
+    @Res() response,
   ) {
+    const toValidate: string[] = [
+      'name',
+      'description',
+      'price',
+      'imageUpdate',
+    ];
+    const errors: string[] = ProductValidator.validate(body, file, toValidate);
+    if (errors.length > 0) {
+      if (file) {
+        fs.unlinkSync(file.path);
+      }
+      request.session.flashErrors = errors;
+      return response.redirect('/admin/products/' + id);
+    }
+
     const product = await this.productsService.findOne(id);
-    if(!product) {
-      return
+    if (!product) {
+      return response.redirect('/admin/products/');
     }
     product.setName(body.name);
     product.setDescription(body.description);
@@ -76,5 +115,6 @@ export class AdminProductController {
       product.setImage(file.filename);
     }
     await this.productsService.createOrUpdate(product);
+    return response.redirect('/admin/products/');
   }
 }

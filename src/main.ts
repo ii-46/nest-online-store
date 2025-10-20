@@ -5,7 +5,7 @@ import { join } from 'path';
 
 import hbs from 'hbs';
 import hbsUtils from 'hbs-utils';
-import  session from 'express-session';
+import session from 'express-session';
 
 // const session: Session =  require('express-session');
 
@@ -24,7 +24,12 @@ async function bootstrap() {
     }),
   );
   app.use(function (req, res, next) {
-    res.locals.session = req.session;
+    res.locals.session = req.session; // res.locals is an object that contains response local variables scoped to the request, and therefore available only to the view(s) rendered during that request/response cycle
+    const flashErrors: string[] = req.session.flashErrors;
+    if (flashErrors) {
+      res.locals.flashErrors = flashErrors;
+      req.session.flashErrors = null;
+    }
     next();
   });
   await app.listen(process.env.PORT ?? 3000);
