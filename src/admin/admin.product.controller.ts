@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Redirect, Render, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Redirect, Render, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Product } from 'src/models/product.entity';
 import { ProductsService } from 'src/models/product.service';
@@ -28,5 +28,11 @@ export class AdminProductController {
     newProduct.setPrice(body.price);
     newProduct.setImage(file.filename);
     await this.productsService.createOrUpdate(newProduct);
+  }
+
+  @Post("/:id") // use post for now, apparently i always use post method when delete somthing in php but never really question why not use delete method. I just find out that form tag in html support only get, and post method
+  @Redirect('/admin/products')
+  async remove(@Param('id') id: number): Promise<void> {
+    return await this.productsService.remove(id)
   }
 }
