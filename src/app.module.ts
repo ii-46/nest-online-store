@@ -9,6 +9,8 @@ import { UsersService } from './models/users.service';
 import { AuthController } from './auth/auth.controller';
 import { User } from './models/user.entity';
 import { CartModule } from './cart/cart.module';
+import { Order } from './models/order.entity';
+import { OrdersService } from './models/orders.service';
 
 @Global()
 @Module({
@@ -23,13 +25,13 @@ import { CartModule } from './cart/cart.module';
       entities: ["dist/**/*.entity{.ts,.js}"],
       synchronize: true,
     }),
-    TypeOrmModule.forFeature([Product, User]),
+    TypeOrmModule.forFeature([Product, User, Order]),
     AdminModule,
 
     CartModule
   ],
   controllers: [AppController, ProductsController, AuthController],
-  providers: [ProductsService, UsersService],
-  exports: [ProductsService, UsersService]
+  providers: [ProductsService, UsersService,OrdersService],
+  exports: [ProductsService, UsersService, OrdersService]
 })
 export class AppModule {}

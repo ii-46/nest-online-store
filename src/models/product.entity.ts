@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Item } from './item.entity';
 
 @Entity()
 export class Product {
@@ -16,6 +17,9 @@ export class Product {
 
   @Column()
   price: number;
+
+  @OneToMany(() => Item, (item) => item.product)
+  items: Item[];
 
   getId(): number {
     return this.id;
@@ -55,5 +59,12 @@ export class Product {
         total + products[i].getPrice() * productsInSession[products[i].getId()];
     }
     return total;
+  }
+
+  getItems(): Item[] {
+    return this.items;
+  }
+  setItems(items: Item[]) {
+    this.items = items;
   }
 }

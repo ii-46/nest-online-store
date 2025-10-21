@@ -18,9 +18,11 @@ export class UsersService {
   }
 
   async login(email: string, password: string): Promise<User | null> {
-    const user = await this.usersRepository.findOne({ where: {
-        email: email
-    } });
+    const user = await this.usersRepository.findOne({
+      where: {
+        email: email,
+      },
+    });
     if (user) {
       const isMatch = await bcrypt.compare(password, user.getPassword());
       if (isMatch) {
@@ -28,5 +30,14 @@ export class UsersService {
       }
     }
     return null;
+  }
+
+  findOne(id: number): Promise<User | null> {
+    return this.usersRepository.findOne({where: {
+      id: id
+    }});
+  }
+  updateBalance(id: number, balance: number) {
+    return this.usersRepository.update(id, { balance: balance });
   }
 }
